@@ -78,7 +78,6 @@
     /* Stati speciali */
     .occupied             { fill: #e74c3c !important; opacity: 0.95; }  /* ROSSO - Occupato */
     .blocked              { fill: #7f8c8d !important; opacity: 0.95; }  /* GRIGIO - Bloccato / Non Agibile */
-
     /* Classi Colore Zone Evento */
     .event-zone-gialla { fill: #f1c40f !important; stroke: #d4ac0d; stroke-width: 2px; opacity: 0.95; }
     .event-zone-verde  { fill: #2ecc71 !important; stroke: #1e8449; stroke-width: 2px; opacity: 0.95; }
@@ -291,6 +290,14 @@
       }
     }
 
+    function getAdminDisplaySpot(postoId) {
+      const label = getSpotLabel(postoId);
+      if (postoId && (postoId.startsWith("Bassa-") || postoId.startsWith("Piazzale-") || postoId.startsWith("Alta-"))) {
+        return `${postoId} (Posto ${label})`;
+      }
+      return postoId;
+    }
+
     document.querySelectorAll('.spot').forEach(spot => {
       const postoId = spot.getAttribute('data-id');
       const info = prenotazioniDB[postoId];
@@ -338,7 +345,7 @@
         }
       }
       spot.addEventListener('mousemove', (e) => {
-        const displaySpot = isStudentView ? getSpotLabel(postoId) : postoId;
+        const displaySpot = isStudentView ? getSpotLabel(postoId) : getAdminDisplaySpot(postoId);
         let text = `🚘 Posto: ${displaySpot}\n`;
         
         if (info) {
@@ -378,18 +385,16 @@
       });
     });
 
-    // MODIFICA 2: Aggiunto il numero del posto al badge giallo
     const mySpotElem = document.querySelector('.spot.my-spot');
     if (mySpotElem) {
       const myPostoId = mySpotElem.getAttribute('data-id');
-      const displayPostoNum = isStudentView ? getSpotLabel(myPostoId) : myPostoId;
+      const displayPostoNum = isStudentView ? getSpotLabel(myPostoId) : getAdminDisplaySpot(myPostoId);
       
       const mapContainer = document.getElementById('map-container');
       const badge = document.createElement('div');
       badge.className = 'user-callout-badge';
       badge.innerHTML = `📍 IL TUO POSTO È QUI! (Posto ${displayPostoNum})`;
       mapContainer.appendChild(badge);
-
       function positionBadge() {
         const spotRect = mySpotElem.getBoundingClientRect();
         const containerRect = mapContainer.getBoundingClientRect();
@@ -423,3 +428,4 @@
   </script>
 </body>
 </html>
+```[cite: 2]
